@@ -405,10 +405,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
   /* huruf struk memenuhi lebar kertas: 32 kolom (58mm) / 48 kolom (80mm).
      vw mengikuti lebar halaman cetak; dibatasi 12pt supaya di kertas
      besar (Folio/A4) tetap 1 halaman dan terbaca, tidak raksasa. */
-  #receiptBody[data-cols="32"] pre{font-size:min(4.7vw,12pt)!important;line-height:1.45!important}
-  #receiptBody[data-cols="48"] pre{font-size:min(3.15vw,12pt)!important;line-height:1.45!important}
+  #receiptBody[data-cols="32"] .receipt-lines{font-size:min(4.7vw,12pt)!important;line-height:1.45!important}
+  #receiptBody[data-cols="48"] .receipt-lines{font-size:min(3.15vw,12pt)!important;line-height:1.45!important}
   @page{margin:0}
 }
+
+/* ===== Struk: teks bold (nama toko besar, total/kembalian tegas) ===== */
+.receipt-lines{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.5}
+.rc-line{display:block;white-space:pre;overflow:hidden;font-weight:400}
+strong.rc-line{font-weight:800}
+.rc-shop{font-size:1.6em;line-height:1.25;text-align:center;white-space:normal;
+  overflow-wrap:break-word;letter-spacing:.01em}
 </style>
 </head>
 <body>
@@ -1789,6 +1796,20 @@ function receiptText(o,cols){
   }
   return lines.join("\n");
 }
+function receiptHtml(o){
+  /* Tampilan struk untuk pratinjau + cetak browser: nama toko besar
+     bold di tengah, judul/TOTAL/Kembalian/Status LUNAS bold, baris
+     lain tetap monospace selebar kolom supaya angka rata kanan. */
+  var shop=state.settings.shop||"Percetakan";
+  return receiptText(o).split("\n").map(function(line,i){
+    if(i===0)return '<strong class="rc-line rc-shop">'+esc(shop)+"</strong>";
+    var t=line.trim();
+    if(t==="STRUK PEMBAYARAN"||/^TOTAL\b/.test(line)||/^Kembalian\b/.test(line)||
+       /^Status\s+LUNAS\b/.test(line))
+      return '<strong class="rc-line">'+esc(line)+"</strong>";
+    return '<span class="rc-line">'+esc(line)+"</span>";
+  }).join("");
+}
 function openReceipt(id){
   var o=orderById(id);if(!o)return;
   lastReceiptOrderId=id;
@@ -1796,9 +1817,8 @@ function openReceipt(id){
   var body=$("receiptBody");
   body.style.width=mm+"mm";body.style.maxWidth="100%";
   body.setAttribute("data-cols",mm===80?"48":"32");
-  body.innerHTML='<pre style="margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;'+
-    'font-size:'+(mm===80?"9px":"10px")+';line-height:1.5;white-space:pre;overflow:hidden">'+
-    esc(receiptText(o))+"</pre>";
+  body.innerHTML='<div class="receipt-lines" style="font-size:'+
+    (mm===80?"9px":"10px")+'">'+receiptHtml(o)+"</div>";
   $("receiptSub").textContent="Transaksi "+((o.receipt||{}).no||"")+" tersimpan · total "+
     rp(orderTotal(o))+". Cetak struknya sekarang.";
   $("receiptOverlay").classList.add("open");
@@ -1809,10 +1829,10 @@ function printReceiptBrowser(){
      memakai kertas besar (Folio/A4), CSS cetak membuat struk tetap
      1 halaman dan terbaca. */
   var mm=posPaperMM();
-  var pre=document.querySelector("#receiptBody pre");
-  var lines=pre?pre.textContent.split("\n").length:24;
+  var box=document.querySelector("#receiptBody .receipt-lines");
+  var lines=box?box.children.length:24;
   var lineMM=mm===80?3.7:4.0; /* tinggi baris huruf struk di kertas ini */
-  var heightMM=Math.ceil(lines*lineMM+10);
+  var heightMM=Math.ceil(lines*lineMM+14); /* +nama toko besar */
   var st=document.getElementById("receiptPageStyle");
   if(!st){st=document.createElement("style");st.id="receiptPageStyle";
     document.head.appendChild(st)}
@@ -1918,16 +1938,24 @@ function escposBytes(o){
   cmd(0x1B,0x40);            /* reset printer */
   cmd(0x1B,0x61,0x01);       /* rata tengah */
   cmd(0x1B,0x45,0x01);       /* tebal */
-  cmd(0x1D,0x21,0x11);       /* huruf besar */
-  text(shop+"\n");
+  /* nama pendek: besar 2x lebar+tinggi; nama lebih panjang: tinggi 2x
+     saja supaya tetap satu baris; sangat panjang dibungkus per kolom */
+  if(shop.length<=Math.floor(cols/2)){
+    cmd(0x1D,0x21,0x11);text(shop+"\n");
+  }else{
+    cmd(0x1D,0x21,0x01);
+    wrapLine(shop,cols).forEach(function(l){text(l+"\n")});
+  }
   cmd(0x1D,0x21,0x00);
   cmd(0x1B,0x45,0x00);
   cmd(0x1B,0x61,0x00);       /* rata kiri */
   var lines=receiptText(o,cols).split("\n").slice(1); /* baris nama toko sudah dicetak besar */
   lines.forEach(function(line){
-    if(/^TOTAL/.test(line)||/^Kembalian/.test(line))cmd(0x1B,0x45,0x01);
+    var bold=line.trim()==="STRUK PEMBAYARAN"||/^TOTAL/.test(line)||
+      /^Kembalian/.test(line)||/^Status\s+LUNAS/.test(line);
+    if(bold)cmd(0x1B,0x45,0x01);       /* tebal */
     text(line+"\n");
-    if(/^TOTAL/.test(line)||/^Kembalian/.test(line))cmd(0x1B,0x45,0x00);
+    if(bold)cmd(0x1B,0x45,0x00);
   });
   cmd(0x1B,0x64,0x04);       /* maju kertas 4 baris */
   cmd(0x1D,0x56,0x42,0x00);  /* potong kertas (bila ada pemotong) */
