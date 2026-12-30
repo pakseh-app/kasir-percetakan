@@ -357,7 +357,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 .printer-status.ok{background:var(--green-soft)}
 .printer-status .dot{width:12px;height:12px;border-radius:50%;background:#f59e0b;flex:0 0 12px;margin-top:5px}
 .printer-status.ok .dot{background:#22c55e}
-.receipt-paper{margin:0 auto;padding:12px 8px}
+.receipt-paper{margin:0 auto;padding:12px 8px;box-sizing:border-box}
 @media print{
   .receipt-paper{border:0!important;border-radius:0!important;padding:2mm!important}
   @page{margin:0}
@@ -383,6 +383,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 .ps-part{color:#7c3aed}
 .kasir-part{color:#db2777}
 @media(prefers-color-scheme:dark){.ps-part{color:#c084fc}.kasir-part{color:#f472b6}}
+
+/* ===== Cetak struk 1 halaman ukuran struk =====
+   Penyebab bug 2 halaman: .shell (min-height:100vh) tidak disembunyikan
+   saat cetak, jadi halaman 1 kosong setinggi layar dan struk terdorong
+   ke halaman 2. Sekarang seluruh aplikasi disembunyikan, hanya modal
+   yang terbuka (struk/nota) yang dicetak, struk memenuhi lebar kertas. */
+@media print{
+  html,body{height:auto!important;min-height:0!important;margin:0!important;
+    padding:0!important;background:#fff!important}
+  .shell,.sidebar,.bottomnav,.main,.toast{display:none!important}
+  .overlay{position:static!important;background:none!important;display:none!important;
+    padding:0!important;height:auto!important;min-height:0!important}
+  .overlay.open{display:block!important}
+  .sheet{box-shadow:none!important;border:0!important;max-height:none!important;
+    overflow:visible!important;max-width:100%!important;width:100%!important;
+    margin:0!important;padding:0!important;border-radius:0!important}
+  .sheet .noprint{display:none!important}
+  .receipt-paper{width:100%!important;max-width:100%!important;margin:0!important;
+    padding:2mm!important;border:0!important;border-radius:0!important;box-sizing:border-box}
+  /* huruf struk memenuhi lebar kertas: 32 kolom (58mm) / 48 kolom (80mm).
+     vw mengikuti lebar halaman cetak; dibatasi 12pt supaya di kertas
+     besar (Folio/A4) tetap 1 halaman dan terbaca, tidak raksasa. */
+  #receiptBody[data-cols="32"] pre{font-size:min(4.7vw,12pt)!important;line-height:1.45!important}
+  #receiptBody[data-cols="48"] pre{font-size:min(3.15vw,12pt)!important;line-height:1.45!important}
+  @page{margin:0}
+}
 </style>
 </head>
 <body>
@@ -788,19 +814,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
             omzet Rp1.290.000, uang diterima Rp850.000, piutang Rp440.000. Memuat data contoh mengganti data yang sedang terbuka.</p>
         </div>
         <div class="card">
-          <h2>Nama toko untuk nota</h2>
-          <p class="cardsub">Muncul di nota cetak dan pesan WhatsApp ke pelanggan.</p>
+          <h2>Teks struk &amp; nota</h2>
+          <p class="cardsub">Nama toko, alamat, nomor HP, dan teks penutup ini tampil di struk printer Bluetooth, struk cetak lewat browser, nota, dan pesan WhatsApp. Tersimpan otomatis di perangkat ini.</p>
           <form id="shopForm">
             <div class="formgrid c2">
               <div class="field"><label for="shopName">Nama toko</label>
                 <input type="text" id="shopName" placeholder="cth. Percetakan Berkah" autocomplete="off"></div>
-              <div class="field"><label for="shopPhone">Nomor WhatsApp toko</label>
+              <div class="field"><label for="shopPhone">Nomor HP / WhatsApp toko</label>
                 <input type="tel" id="shopPhone" placeholder="cth. 0812 3456 7890" autocomplete="off"></div>
               <div class="field"><label for="shopAddress">Alamat toko</label>
                 <input type="text" id="shopAddress" placeholder="cth. Jl. Raya No. 10" autocomplete="off"></div>
+              <div class="field"><label for="receiptFooter">Teks penutup struk (boleh beberapa baris)</label>
+                <textarea id="receiptFooter" rows="3" autocomplete="off"
+                  placeholder="cth. Terima kasih, ditunggu kedatangannya lagi"></textarea></div>
             </div>
             <div class="btnrow" style="margin-top:15px">
-              <button type="submit" class="btn primary">Simpan nama toko</button>
+              <button type="submit" class="btn primary">Simpan teks struk</button>
             </div>
           </form>
         </div>
@@ -971,8 +1000,10 @@ function defaultProducts(){
     ["Kalender","pcs",35000],["Lanyard","pcs",25000],["Cetak Foto","lembar",5000],["Fotokopi","lembar",500]];
   return rows.map(function(r){return {id:uid(),name:r[0],unit:r[1],price:r[2]}});
 }
+var DEFAULT_RECEIPT_FOOTER="Terima kasih\nBarang yang sudah dibeli\ntidak dapat ditukar/dikembalikan";
 function emptyState(){
-  return {version:1,settings:{shop:"",phone:"",address:"",paperWidth:58},
+  return {version:1,settings:{shop:"",phone:"",address:"",paperWidth:58,
+      receiptFooter:DEFAULT_RECEIPT_FOOTER},
     customers:[],products:defaultProducts(),orders:[],payments:[],expenses:[],stocks:[]};
 }
 var state=emptyState();
@@ -1747,10 +1778,15 @@ function receiptText(o,cols){
     lines.push(lrLine("Bayar "+r.method,rp(total),cols));
   }
   lines.push(lrLine("Status","LUNAS",cols));
-  lines.push(sep);
-  lines.push(centerLine("Terima kasih",cols));
-  lines.push(centerLine("Barang yang sudah dibeli",cols));
-  lines.push(centerLine("tidak dapat ditukar/dikembalikan",cols));
+  var footer=(typeof state.settings.receiptFooter==="string")
+    ?state.settings.receiptFooter:DEFAULT_RECEIPT_FOOTER;
+  var footerLines=footer.split("\n").map(function(l){return l.trim()})
+    .filter(function(l){return l.length>0});
+  if(footerLines.length){
+    lines.push(sep);
+    footerLines.forEach(function(l){
+      wrapLine(l,cols).forEach(function(w){lines.push(centerLine(w,cols))})});
+  }
   return lines.join("\n");
 }
 function openReceipt(id){
@@ -1759,13 +1795,34 @@ function openReceipt(id){
   var mm=posPaperMM();
   var body=$("receiptBody");
   body.style.width=mm+"mm";body.style.maxWidth="100%";
+  body.setAttribute("data-cols",mm===80?"48":"32");
   body.innerHTML='<pre style="margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;'+
-    'font-size:'+(mm===80?"10.5px":"10px")+';line-height:1.5;white-space:pre;overflow:hidden">'+
+    'font-size:'+(mm===80?"9px":"10px")+';line-height:1.5;white-space:pre;overflow:hidden">'+
     esc(receiptText(o))+"</pre>";
   $("receiptSub").textContent="Transaksi "+((o.receipt||{}).no||"")+" tersimpan · total "+
     rp(orderTotal(o))+". Cetak struknya sekarang.";
   $("receiptOverlay").classList.add("open");
 }
+function printReceiptBrowser(){
+  /* Minta ukuran halaman sebesar kertas struk yang dipilih (58/80mm),
+     tinggi mengikuti isi, tanpa margin. Bila perangkat/printer tetap
+     memakai kertas besar (Folio/A4), CSS cetak membuat struk tetap
+     1 halaman dan terbaca. */
+  var mm=posPaperMM();
+  var pre=document.querySelector("#receiptBody pre");
+  var lines=pre?pre.textContent.split("\n").length:24;
+  var lineMM=mm===80?3.7:4.0; /* tinggi baris huruf struk di kertas ini */
+  var heightMM=Math.ceil(lines*lineMM+10);
+  var st=document.getElementById("receiptPageStyle");
+  if(!st){st=document.createElement("style");st.id="receiptPageStyle";
+    document.head.appendChild(st)}
+  st.textContent="@page{size:"+mm+"mm "+heightMM+"mm;margin:0}";
+  window.print();
+}
+window.addEventListener("afterprint",function(){
+  var st=document.getElementById("receiptPageStyle");
+  if(st)st.textContent="";
+});
 
 /* ---------- printer Bluetooth thermal (Web Bluetooth + ESC/POS) ---------- */
 var btDevice=null,btChar=null,btName="";
@@ -2225,6 +2282,8 @@ function renderBackup(){
   if(document.activeElement!==$("shopName"))$("shopName").value=state.settings.shop||"";
   if(document.activeElement!==$("shopPhone"))$("shopPhone").value=state.settings.phone||"";
   if(document.activeElement!==$("shopAddress"))$("shopAddress").value=state.settings.address||"";
+  var rf=$("receiptFooter");
+  if(rf&&document.activeElement!==rf)rf.value=(typeof state.settings.receiptFooter==="string")?state.settings.receiptFooter:DEFAULT_RECEIPT_FOOTER;
 }
 function exportBackup(){
   var nowD=new Date();
@@ -2253,6 +2312,7 @@ function validateState(d){
   ["customers","expenses","stocks","payments"].forEach(function(k){
     d[k]=d[k].filter(function(x){return x&&typeof x==="object"})});
   if(d.settings.paperWidth!==80)d.settings.paperWidth=58;
+  if(typeof d.settings.receiptFooter!=="string")d.settings.receiptFooter=DEFAULT_RECEIPT_FOOTER;
   return d;
 }
 function importBackup(file){
@@ -2566,7 +2626,7 @@ function init(){
   $("receiptBt").addEventListener("click",function(){
     var o=orderById(lastReceiptOrderId);if(!o)return;
     printBluetoothBytes(escposBytes(o),"Struk terkirim ke printer Bluetooth")});
-  $("receiptBrowser").addEventListener("click",function(){window.print()});
+  $("receiptBrowser").addEventListener("click",printReceiptBrowser);
   $("receiptCopy").addEventListener("click",function(){
     var o=orderById(lastReceiptOrderId);if(o)copyText(receiptText(o),"Teks struk tersalin")});
   $("receiptNew").addEventListener("click",function(){
@@ -2619,7 +2679,8 @@ function init(){
     state.settings.shop=$("shopName").value.trim();
     state.settings.phone=$("shopPhone").value.trim();
     state.settings.address=$("shopAddress").value.trim();
-    markDirty();renderAll();toast(autoSaveOk?"Nama toko tersimpan otomatis":"Nama toko tersimpan · jangan lupa unduh cadangan")});
+    state.settings.receiptFooter=$("receiptFooter").value.replace(/\r/g,"").trim();
+    markDirty();renderAll();toast(autoSaveOk?"Teks struk tersimpan otomatis di perangkat ini":"Teks struk tersimpan · jangan lupa unduh cadangan")});
   $("btnAudit").addEventListener("click",function(){
     toast(runAudit()?"Cek hitungan: semua lulus ✓":"Cek hitungan: ada yang gagal ✗")});
 
