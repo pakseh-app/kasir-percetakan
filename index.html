@@ -762,27 +762,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
     <!-- ============ MENU LAINNYA (HP) ============ -->
     <section class="view" id="view-more">
       <div class="pagehead"><div class="grow"><h1>Menu lainnya</h1>
-        <p class="sub">Pelanggan, harga, pengeluaran, stok, dan cadangan data.</p></div></div>
+        <p class="sub">Pelanggan, harga, pengeluaran, stok, dan backup data.</p></div></div>
       <div class="menu-grid" id="moreGrid"></div>
     </section>
 
     <!-- ============ CADANGAN & PENGATURAN ============ -->
     <section class="view" id="view-backup">
-      <div class="pagehead"><div class="grow"><h1>Cadangan &amp; pengaturan</h1>
-        <p class="sub">Data tersimpan otomatis di browser perangkat ini setiap ada perubahan. Tetap unduh file cadangan secara berkala sebagai pengaman, dan buka file itu untuk melanjutkan di HP atau PC lain.</p></div></div>
+      <div class="pagehead"><div class="grow"><h1>Backup &amp; Restore Data</h1>
+        <p class="sub">Semua data (produk/barang, pesanan, pelanggan, pengeluaran, stok) tersimpan otomatis di perangkat ini setiap ada perubahan — tutup-buka aplikasi dan update aplikasi tidak menghapusnya. Tiap HP/PC menyimpan datanya masing-masing; untuk pindah perangkat, unduh backup di perangkat lama lalu restore di perangkat baru.</p></div></div>
       <div id="backupBanner"></div>
       <div class="stack">
         <div class="card">
-          <h2>Cadangan data</h2>
+          <h2>Backup &amp; restore</h2>
           <p class="cardsub" id="backupInfo"></p>
           <div class="btnrow">
-            <button type="button" class="btn primary" id="btnExport">Unduh cadangan</button>
-            <label class="btn filepick">Buka file cadangan
+            <button type="button" class="btn primary" id="btnExport">⬇ Unduh Backup Data</button>
+            <label class="btn filepick">⬆ Pulihkan / Restore dari File
               <input type="file" id="fileImport" accept=".json,application/json"></label>
+            <button type="button" class="btn" id="btnUndoRestore" style="display:none">↩ Kembalikan data sebelum restore</button>
             <button type="button" class="btn" id="btnSample">Muat data contoh</button>
             <button type="button" class="btn danger" id="btnWipe">Kosongkan semua data</button>
           </div>
-          <p class="cardsub" style="margin:14px 0 0">Data contoh berisi 4 pesanan untuk menguji hitungan:
+          <p class="cardsub" style="margin:14px 0 0">Cara aman: unduh backup berkala dan simpan filenya (folder Download / WhatsApp sendiri / Google Drive). Restore akan meminta konfirmasi dulu dan data sebelum restore disimpan otomatis, jadi bisa dikembalikan bila salah file.</p>
+          <p class="cardsub" style="margin:10px 0 0">Data contoh berisi 4 pesanan untuk menguji hitungan:
             omzet Rp1.290.000, uang diterima Rp850.000, piutang Rp440.000. Memuat data contoh mengganti data yang sedang terbuka.</p>
         </div>
         <div class="card">
@@ -979,6 +981,7 @@ var lastBackupLabel=null; /* diisi hanya sesudah ekspor/impor cadangan benar-ben
 var autoSaveOk=false; /* true bila simpan otomatis di browser ini berhasil */
 var autoSavedLabel=null;
 var AUTO_KEY="kasir-percetakan-data-v1";
+var PRE_RESTORE_KEY="pskasir-data-sebelum-restore-v1";
 function autoSave(){
   try{
     var now=new Date();
@@ -1089,7 +1092,7 @@ var NAV=[
  {view:"expenses",label:"Pengeluaran",icon:"wallet"},
  {view:"stock",label:"Stok Bahan",icon:"layers"},
  {view:"report",label:"Laporan",icon:"chart"},
- {view:"backup",label:"Cadangan",icon:"save"}
+ {view:"backup",label:"Backup Data",icon:"save"}
 ];
 var currentView="dashboard";
 function showView(view){
@@ -1124,7 +1127,7 @@ function buildNav(){
     ["products","Produk & Harga","tag","var(--violet-soft)","var(--violet)","Tambah, edit, hapus produk & harga"],
     ["expenses","Pengeluaran","wallet","var(--coral-soft)","var(--coral)","Kertas, tinta, listrik, gaji"],
     ["stock","Stok Bahan","layers","var(--amber-soft)","var(--amber)","Peringatan bahan menipis"],
-    ["backup","Cadangan","save","var(--teal-soft)","var(--teal)","Unduh / buka file cadangan"],
+    ["backup","Backup & Restore","save","var(--teal-soft)","var(--teal)","Unduh backup / pulihkan data"],
     ["orders","Kelola Pesanan","receipt","var(--green-soft)","var(--green)","Status dan pembayaran"]];
   $("moreGrid").innerHTML=more.map(function(m){
     return '<button type="button" class="menutile" data-goto="'+m[0]+'">'+
@@ -1138,10 +1141,10 @@ function backupBannerHTML(){
   if(isEmptyData()&&!dirty)return "";
   if(dirty&&autoSaveOk)return '<div class="banner teal"><div class="grow"><strong>Tersimpan otomatis di browser ini</strong> ('+esc(autoSavedLabel||"baru saja")+'). '+
     'Menutup aplikasi tidak menghapus data. Tetap unduh file cadangan berkala sebagai pengaman.</div>'+
-    '<button type="button" class="btn primary" data-act="export">Unduh cadangan</button></div>';
+    '<button type="button" class="btn primary" data-act="export">⬇ Unduh Backup Data</button></div>';
   if(dirty)return '<div class="banner amber"><div class="grow"><strong>Ada perubahan yang belum dicadangkan.</strong> '+
     'Simpan otomatis tidak tersedia di browser ini, jadi unduh file cadangan supaya data tetap aman dan bisa dibuka lagi nanti.</div>'+
-    '<button type="button" class="btn primary" data-act="export">Unduh cadangan</button></div>';
+    '<button type="button" class="btn primary" data-act="export">⬇ Unduh Backup Data</button></div>';
   if(!lastBackupLabel)return "";
   return '<div class="banner teal"><div class="grow"><strong>Data sudah dicadangkan</strong> ('+esc(lastBackupLabel)+'). '+
     'Simpan file cadangannya baik-baik, misalnya di folder Download atau kirim ke WhatsApp sendiri.</div></div>';
@@ -1161,7 +1164,7 @@ function renderBanners(){
   var low=state.stocks.filter(function(s){return s.qty<=s.min});
   $("sideFoot").innerHTML=(dirty&&autoSaveOk?"● Tersimpan otomatis di browser ini.<br>"
     :dirty?"● Ada perubahan belum dicadangkan.<br>"
-    :lastBackupLabel?("Cadangan: "+esc(lastBackupLabel)+".<br>")
+    :lastBackupLabel?("Backup: "+esc(lastBackupLabel)+".<br>")
     :isEmptyData()?"Belum ada data.<br>":"Belum dicadangkan.<br>")+
     (low.length?("⚠ "+low.length+" bahan stoknya menipis."):"Stok bahan aman.");
 }
@@ -2211,9 +2214,12 @@ function renderBackup(){
     state.customers.length+" pelanggan, "+state.products.length+" produk, "+
     state.expenses.length+" pengeluaran, "+state.stocks.length+" bahan stok. "+
     (autoSaveOk?("Tersimpan otomatis di browser ini ("+(autoSavedLabel||"baru saja")+"). "):"")+
-    (dirty?"File cadangan terakhir belum memuat perubahan terbaru."
-      :lastBackupLabel?("Cadangan terakhir: "+lastBackupLabel+".")
-      :"Data ini belum pernah dicadangkan ke file.");
+    (dirty?"File backup terakhir belum memuat perubahan terbaru."
+      :lastBackupLabel?("Backup terakhir: "+lastBackupLabel+".")
+      :"Data ini belum pernah di-backup ke file.");
+  var undoBtn=$("btnUndoRestore");
+  if(undoBtn){var hasSnap=false;try{hasSnap=!!localStorage.getItem(PRE_RESTORE_KEY)}catch(e){}
+    undoBtn.style.display=hasSnap?"":"none"}
   $("sideShopName").textContent=state.settings.shop||"Kasir percetakan";
   var msn=$("mobileShopName"); if(msn)msn.textContent=state.settings.shop||"Kasir percetakan";
   if(document.activeElement!==$("shopName"))$("shopName").value=state.settings.shop||"";
@@ -2221,14 +2227,19 @@ function renderBackup(){
   if(document.activeElement!==$("shopAddress"))$("shopAddress").value=state.settings.address||"";
 }
 function exportBackup(){
-  var payload={app:"kasir-percetakan",version:1,exportedAt:new Date().toISOString(),data:state};
-  download("cadangan-kasir-"+todayISO()+".json",JSON.stringify(payload,null,2),"application/json");
+  var nowD=new Date();
+  var payload={app:"pskasir",version:1,exportedAt:nowD.toISOString(),
+    counts:{products:state.products.length,orders:state.orders.length,
+      customers:state.customers.length,expenses:state.expenses.length,stocks:state.stocks.length},
+    data:state};
+  download("backup-pskasir-"+todayISO()+"-"+pad(nowD.getHours())+pad(nowD.getMinutes())+".json",
+    JSON.stringify(payload,null,2),"application/json");
   dirty=false;
   var now=new Date();
   lastBackupLabel="diunduh "+fmtDate(todayISO())+" pukul "+pad(now.getHours())+"."+pad(now.getMinutes());
   autoSave();
   renderAll();
-  toast("Cadangan diunduh · simpan file-nya baik-baik");
+  toast("Backup diunduh · "+state.products.length+" produk ikut tersimpan, simpan file-nya baik-baik");
 }
 function validateState(d){
   if(!d||typeof d!=="object")return null;
@@ -2237,6 +2248,11 @@ function validateState(d){
   if(!d.settings||typeof d.settings!=="object")d.settings={shop:"",phone:"",address:""};
   var ok=d.orders.every(function(o){return o&&Array.isArray(o.items)&&o.customerName});
   if(!ok)return null;
+  d.products=d.products.filter(function(p){return p&&p.name}).map(function(p){
+    return {id:p.id||uid(),name:String(p.name),unit:p.unit||"",price:Number(p.price)||0}});
+  ["customers","expenses","stocks","payments"].forEach(function(k){
+    d[k]=d[k].filter(function(x){return x&&typeof x==="object"})});
+  if(d.settings.paperWidth!==80)d.settings.paperWidth=58;
   return d;
 }
 function importBackup(file){
@@ -2245,12 +2261,22 @@ function importBackup(file){
     try{
       var parsed=JSON.parse(String(reader.result));
       var data=validateState(parsed.data||parsed);
-      if(!data){toast("File itu bukan cadangan PSkasir yang valid");return}
-      state=data;dirty=false;lastBackupLabel="dibuka dari file cadangan";autoSave();
-      resetOrderForm();resetCustomerForm();resetProductForm();resetExpenseForm();resetStockForm();
-      renderAll();showView("dashboard");
-      toast("Cadangan dibuka · "+state.orders.length+" pesanan, piutang "+rp(piutangTotal(state)));
-    }catch(e){toast("File cadangan tidak bisa dibaca. Pastikan file .json dari aplikasi ini.")}
+      if(!data){toast("File itu bukan backup PSkasir yang valid");return}
+      askConfirm("Restore data dari file ini?",
+        "Isi file: "+data.products.length+" produk/barang, "+data.orders.length+" pesanan, "+
+        data.customers.length+" pelanggan. Data yang sedang terbuka ("+state.products.length+
+        " produk, "+state.orders.length+" pesanan) akan diganti, tetapi disimpan otomatis dulu "+
+        "sehingga bisa dikembalikan lewat tombol Kembalikan data sebelum restore.",
+        function(){
+          try{localStorage.setItem(PRE_RESTORE_KEY,JSON.stringify(
+            {app:"pskasir",savedAt:new Date().toISOString(),data:state}))}catch(e){}
+          state=data;dirty=false;lastBackupLabel="dipulihkan dari file backup";autoSave();
+          resetOrderForm();resetCustomerForm();resetProductForm();resetExpenseForm();resetStockForm();
+          renderAll();showView("dashboard");
+          toast("Restore berhasil · "+state.products.length+" produk, "+state.orders.length+
+            " pesanan, piutang "+rp(piutangTotal(state)));
+        });
+    }catch(e){toast("File backup tidak bisa dibaca. Pastikan file .json backup dari PSkasir.")}
   };
   reader.readAsText(file);
 }
@@ -2556,6 +2582,26 @@ function init(){
   $("repCopy").addEventListener("click",function(){copyText(reportSummaryText(),"Ringkasan laporan tersalin")});
 
   $("btnExport").addEventListener("click",exportBackup);
+  $("btnUndoRestore").addEventListener("click",function(){
+    var raw=null;try{raw=localStorage.getItem(PRE_RESTORE_KEY)}catch(e){}
+    if(!raw){toast("Tidak ada data sebelum restore yang tersimpan");return}
+    askConfirm("Kembalikan data sebelum restore?",
+      "Data hasil restore akan diganti data yang ada sebelum restore terakhir.",function(){
+        try{
+          var data=validateState(JSON.parse(raw).data);
+          if(!data){toast("Data sebelum restore tidak valid");return}
+          state=data;dirty=true;autoSave();
+          try{localStorage.removeItem(PRE_RESTORE_KEY)}catch(e){}
+          resetOrderForm();resetCustomerForm();resetProductForm();resetExpenseForm();resetStockForm();
+          renderAll();showView("dashboard");
+          toast("Data sebelum restore dikembalikan · "+state.products.length+" produk");
+        }catch(e){toast("Gagal mengembalikan data sebelum restore")}
+      });});
+  /* minta browser mempertahankan simpanan + simpan saat aplikasi ditutup/digeser */
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden")autoSave()});
+  window.addEventListener("pagehide",function(){autoSave()});
   $("btnSample").addEventListener("click",loadSample);
   $("fileImport").addEventListener("change",function(ev){
     if(ev.target.files&&ev.target.files[0])importBackup(ev.target.files[0]);
