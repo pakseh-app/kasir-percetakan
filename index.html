@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Kasir Percetakan</title>
+<title>PSkasir</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -362,20 +362,53 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
   .receipt-paper{border:0!important;border-radius:0!important;padding:2mm!important}
   @page{margin:0}
 }
+
+/* ===== Logo PS + nama aplikasi PSkasir ===== */
+.brandrow{display:flex;align-items:center;gap:12px;min-width:0}
+.brandtext{min-width:0}
+.ps-logo{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:#fff
+  url("data:image/webp;base64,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") center/cover no-repeat;
+  border:2px solid rgba(168,85,247,.45);box-shadow:0 4px 14px rgba(124,58,237,.28)}
+.mobile-brand{display:flex;align-items:center;gap:12px;margin:2px 0 18px}
+.mobile-brand .appname{font-weight:800;font-size:23px;line-height:1.15;color:#7c3aed;font-style:italic}
+.mobile-brand .appsub{color:var(--muted);font-size:13px;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:920px){.mobile-brand{display:none}}
+@media(prefers-color-scheme:dark){.mobile-brand .appname{color:#c084fc}}
+.shopbox .brandrow{gap:11px}
+.shopbox .ps-logo{width:52px;height:52px;flex-basis:52px}
+.shopbox .shopsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Teks PSkasir dua warna ===== */
+.ps-part{color:#7c3aed}
+.kasir-part{color:#db2777}
+@media(prefers-color-scheme:dark){.ps-part{color:#c084fc}.kasir-part{color:#f472b6}}
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar" aria-label="Menu utama">
     <div class="shopbox">
-      <div class="shopname" id="sideShopName">Toko Saya</div>
-      <div class="shopsub">Kasir percetakan</div>
+      <div class="brandrow">
+        <div class="ps-logo" role="img" aria-label="Logo PS"></div>
+        <div class="brandtext">
+          <div class="shopname"><span class="ps-part">PS</span><span class="kasir-part">kasir</span></div>
+          <div class="shopsub" id="sideShopName">Kasir percetakan</div>
+        </div>
+      </div>
     </div>
     <nav id="sideNav"></nav>
     <div class="sidefoot" id="sideFoot"></div>
   </aside>
 
   <main class="main">
+    <header class="mobile-brand">
+      <div class="ps-logo" role="img" aria-label="Logo PS"></div>
+      <div class="brandtext">
+        <div class="appname"><span class="ps-part">PS</span><span class="kasir-part">kasir</span></div>
+        <div class="appsub" id="mobileShopName">Kasir percetakan</div>
+      </div>
+    </header>
     <!-- ============ DASHBOARD ============ -->
     <section class="view" id="view-dashboard">
       <div class="pagehead">
@@ -2136,7 +2169,7 @@ function renderReport(){
 }
 function reportSummaryText(){
   var prefix=reportPrefix(),s=statsFor(state,prefix);
-  return "Laporan "+(state.settings.shop||"Kasir Percetakan")+" — "+reportTitle(prefix)+"\n"+
+  return "Laporan "+(state.settings.shop||"PSkasir")+" — "+reportTitle(prefix)+"\n"+
     "Omzet ("+s.pesanan+" pesanan): "+rp(s.omzet)+"\n"+
     "Uang masuk: "+rp(s.uangMasuk)+"\n"+
     "Pengeluaran: "+rp(s.pengeluaran)+"\n"+
@@ -2181,7 +2214,8 @@ function renderBackup(){
     (dirty?"File cadangan terakhir belum memuat perubahan terbaru."
       :lastBackupLabel?("Cadangan terakhir: "+lastBackupLabel+".")
       :"Data ini belum pernah dicadangkan ke file.");
-  $("sideShopName").textContent=state.settings.shop||"Toko Saya";
+  $("sideShopName").textContent=state.settings.shop||"Kasir percetakan";
+  var msn=$("mobileShopName"); if(msn)msn.textContent=state.settings.shop||"Kasir percetakan";
   if(document.activeElement!==$("shopName"))$("shopName").value=state.settings.shop||"";
   if(document.activeElement!==$("shopPhone"))$("shopPhone").value=state.settings.phone||"";
   if(document.activeElement!==$("shopAddress"))$("shopAddress").value=state.settings.address||"";
@@ -2211,7 +2245,7 @@ function importBackup(file){
     try{
       var parsed=JSON.parse(String(reader.result));
       var data=validateState(parsed.data||parsed);
-      if(!data){toast("File itu bukan cadangan Kasir Percetakan yang valid");return}
+      if(!data){toast("File itu bukan cadangan PSkasir yang valid");return}
       state=data;dirty=false;lastBackupLabel="dibuka dari file cadangan";autoSave();
       resetOrderForm();resetCustomerForm();resetProductForm();resetExpenseForm();resetStockForm();
       renderAll();showView("dashboard");
