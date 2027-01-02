@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>
+/* PSkasir mode Terang/Gelap: pilihan tersimpan di perangkat ini.
+   Belum pernah memilih -> ikuti pengaturan perangkat. */
+(function(){var t=null;try{t=localStorage.getItem("pskasir-theme")}catch(e){}
+if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t);})();
+</script>
 <link rel="icon" href="data:,">
 <title>PSkasir</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,15 +25,13 @@
   --red:#c22f2f; --red-soft:#fbe7e7; --shadow:0 6px 22px rgba(21,34,46,.08);
   --radius:16px;
 }
-@media (prefers-color-scheme:dark){
-  :root{
+html[data-theme="dark"]{
     --bg:#0d141b; --surface:#16212c; --surface2:#1b2936; --ink:#e8eff5; --muted:#9db0bf;
     --line:#28394a; --teal:#2dd4bf; --teal-soft:#123b38; --coral:#ff8a5c; --coral-soft:#3d2418;
     --amber:#f5b45a; --amber-soft:#3a2c14; --blue:#7db3f5; --blue-soft:#1a2f4d;
     --violet:#b7a3f2; --violet-soft:#2c2450; --green:#6fd598; --green-soft:#173a26;
     --red:#ff9090; --red-soft:#3d1d1d; --shadow:0 6px 22px rgba(0,0,0,.35);
   }
-}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -93,7 +98,7 @@ p{margin:0}
 .btn svg{width:18px;height:18px}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-@media(prefers-color-scheme:dark){.btn.primary{color:#06231f}}
+html[data-theme="dark"] .btn.primary{color:#06231f}
 .btn.accent{background:var(--coral);border-color:var(--coral);color:#fff}
 .btn.danger{background:var(--red-soft);border-color:transparent;color:var(--red)}
 .btn.small{min-height:38px;padding:7px 12px;font-size:13.5px;border-radius:10px}
@@ -111,7 +116,7 @@ p{margin:0}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:none;font-weight:700;font-size:14px;padding:8px 16px;border-radius:9px;color:var(--muted);min-height:38px}
 .seg button.active{background:var(--teal);color:#fff}
-@media(prefers-color-scheme:dark){.seg button.active{color:#06231f}}
+html[data-theme="dark"] .seg button.active{color:#06231f}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
 @media(min-width:920px){.stats{grid-template-columns:repeat(3,1fr);gap:16px}}
 .stat{border-radius:var(--radius);padding:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
@@ -215,7 +220,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-of
 .rowcard .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;align-items:center}
 .rowcard .actions select{width:auto;min-height:38px;padding:6px 10px;font-size:13.5px;font-weight:700}
 .wa{color:#128c4b}
-@media(prefers-color-scheme:dark){.wa{color:#4ade80}}
+html[data-theme="dark"] .wa{color:#4ade80}
 
 .kv{display:grid;gap:8px;font-size:15px}
 .kv .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -282,8 +287,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-of
   --ps-grad:linear-gradient(135deg,#4c1d95 0%,#7c3aed 45%,#db2777 100%);
   --ps-grad-soft:linear-gradient(165deg,#faf5ff 0%,#fdf2f8 55%,#fff7ed 100%);
 }
-@media (prefers-color-scheme:dark){
-  :root{
+html[data-theme="dark"]{
     --bg:#1e1033; --surface:#2a1245; --surface2:#33102e; --ink:#f3e8ff; --muted:#c4b5fd;
     --line:rgba(168,85,247,.45); --teal:#c084fc; --teal-soft:rgba(168,85,247,.22);
     --coral:#f472b6; --coral-soft:rgba(219,39,119,.22); --amber:#fbbf24; --amber-soft:rgba(245,158,11,.18);
@@ -292,11 +296,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-of
     --shadow:0 8px 24px rgba(0,0,0,.4);
     --ps-grad-soft:linear-gradient(165deg,#1e1033 0%,#2a1245 55%,#33102e 100%);
   }
-}
 body{background:var(--ps-grad-soft);background-attachment:fixed}
 .sidebar{background:var(--ps-grad-soft);border-right:2px solid rgba(168,85,247,.35)}
 .shopbox .shopname{color:#7c3aed;font-style:italic}
-@media (prefers-color-scheme:dark){.shopbox .shopname{color:#c084fc}}
+html[data-theme="dark"] .shopbox .shopname{color:#c084fc}
 .navbtn.active{background:linear-gradient(135deg,#9333ea,#db2777);color:#fff;box-shadow:0 6px 16px rgba(147,51,234,.35)}
 .navbtn .pill{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#78350f}
 .bottomnav{background:var(--ps-grad-soft);border-top:2px solid rgba(168,85,247,.35)}
@@ -307,12 +310,12 @@ body{background:var(--ps-grad-soft);background-attachment:fixed}
 .btn.primary{background:linear-gradient(135deg,#9333ea,#db2777);border-color:transparent;color:#fff;box-shadow:0 4px 0 #9d174d}
 .btn.accent{background:linear-gradient(135deg,#db2777,#f59e0b);border-color:transparent;color:#fff;box-shadow:0 4px 0 #9d174d}
 .btn:active{transform:translateY(2px)}
-@media (prefers-color-scheme:dark){.btn.primary,.seg button.active{color:#fff}}
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .seg button.active{color:#fff}
 .card,.stat,.rowcard,.menutile{border:2px solid rgba(168,85,247,.28)}
 .seg{border:2px solid rgba(168,85,247,.35)}
 .seg button.active{background:linear-gradient(135deg,#9333ea,#db2777);color:#fff}
 .pagehead h1{color:#2e1065}
-@media (prefers-color-scheme:dark){.pagehead h1{color:#f3e8ff}}
+html[data-theme="dark"] .pagehead h1{color:#f3e8ff}
 input,select,textarea{border-color:rgba(168,85,247,.4)}
 input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset:1px}
 .totalbox{background:linear-gradient(150deg,rgba(168,85,247,.16),rgba(219,39,119,.12));border:2px solid rgba(168,85,247,.35)}
@@ -333,7 +336,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 .pos-prod:active{transform:translateY(1px)}
 .pos-prod .pn{font-weight:800;font-size:15px;line-height:1.3}
 .pos-prod .pp{color:#db2777;font-weight:800;font-size:15px}
-@media(prefers-color-scheme:dark){.pos-prod .pp{color:#f472b6}}
+html[data-theme="dark"] .pos-prod .pp{color:#f472b6}
 .pos-prod .pu{color:var(--muted);font-size:12.5px}
 .pos-prod .incart{align-self:flex-start;background:linear-gradient(135deg,#9333ea,#db2777);color:#fff;
   font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px}
@@ -374,7 +377,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 .mobile-brand .appsub{color:var(--muted);font-size:13px;margin-top:2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:920px){.mobile-brand{display:none}}
-@media(prefers-color-scheme:dark){.mobile-brand .appname{color:#c084fc}}
+html[data-theme="dark"] .mobile-brand .appname{color:#c084fc}
 .shopbox .brandrow{gap:11px}
 .shopbox .ps-logo{width:52px;height:52px;flex-basis:52px}
 .shopbox .shopsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -382,7 +385,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 /* ===== Teks PSkasir dua warna ===== */
 .ps-part{color:#7c3aed}
 .kasir-part{color:#db2777}
-@media(prefers-color-scheme:dark){.ps-part{color:#c084fc}.kasir-part{color:#f472b6}}
+html[data-theme="dark"] .ps-part{color:#c084fc}
+html[data-theme="dark"] .kasir-part{color:#f472b6}
 
 /* ===== Cetak struk 1 halaman ukuran struk =====
    Penyebab bug 2 halaman: .shell (min-height:100vh) tidak disembunyikan
@@ -416,6 +420,81 @@ input:focus,select:focus,textarea:focus{outline:2px solid #a855f7;outline-offset
 strong.rc-line{font-weight:800}
 .rc-shop{font-size:1.6em;line-height:1.25;text-align:center;white-space:normal;
   overflow-wrap:break-word;letter-spacing:.01em}
+/* ===== Palet lembut PSkasir (kalem, tidak mencolok) ===== */
+:root{
+  --bg:#f7f5f9; --surface:#ffffff; --surface2:#f5f2f8; --ink:#37304a; --muted:#7d7590;
+  --line:#e8e2ef; --teal:#7558a8; --teal-soft:#efeaf7; --coral:#b5507a; --coral-soft:#f9edf2;
+  --amber:#a86a1c; --amber-soft:#faf1e2; --blue:#5b6bb4; --blue-soft:#e9ebf7;
+  --violet:#8066b3; --violet-soft:#f0ebf8; --green:#2e7d4f; --green-soft:#e6f3ea;
+  --red:#b8433f; --red-soft:#f9e9e8; --shadow:0 4px 18px rgba(74,58,110,.07);
+  --ps-grad:linear-gradient(135deg,#7558a8 0%,#9a639f 55%,#b5507a 100%);
+  --ps-grad-soft:linear-gradient(165deg,#f8f6fb 0%,#faf6f8 55%,#fbf8f3 100%);
+}
+html[data-theme="dark"]{
+    --bg:#1e1c26; --surface:#272430; --surface2:#2e2a3a; --ink:#eae6f0; --muted:#a89fb8;
+    --line:#3b364a; --teal:#bfa9e2; --teal-soft:rgba(150,124,196,.16);
+    --coral:#e2a0bc; --coral-soft:rgba(190,110,150,.16); --amber:#dfb36a; --amber-soft:rgba(200,150,70,.14);
+    --blue:#a9b4e4; --blue-soft:rgba(110,125,190,.18); --violet:#c9b6ea; --violet-soft:rgba(150,124,196,.18);
+    --green:#8fc7a4; --green-soft:rgba(90,160,115,.16); --red:#e5a09d; --red-soft:rgba(190,100,95,.16);
+    --shadow:0 4px 18px rgba(0,0,0,.28);
+    --ps-grad-soft:linear-gradient(165deg,#1e1c26 0%,#221f2c 55%,#251f29 100%);
+  }
+.sidebar{border-right:1px solid var(--line)}
+.bottomnav{border-top:1px solid var(--line)}
+.shopbox .shopname{color:#7558a8}
+.mobile-brand .appname{color:#7558a8}
+.ps-part{color:#7558a8}
+.kasir-part{color:#b5507a}
+html[data-theme="dark"] .shopbox .shopname,html[data-theme="dark"] .mobile-brand .appname{color:#bfa9e2}
+html[data-theme="dark"] .ps-part{color:#c9b6ea}
+html[data-theme="dark"] .kasir-part{color:#e2a0bc}
+.navbtn.active{background:var(--ps-grad);color:#fff;box-shadow:0 3px 10px rgba(117,88,168,.25)}
+.navbtn .pill{background:#eed9a8;color:#6d5312}
+.bottomnav button.active{color:#b5507a}
+.bottomnav .fab{box-shadow:0 4px 12px rgba(181,80,122,.28)}
+.btn{border:1px solid var(--line)}
+.btn:hover{border-color:#c4b4dc;filter:none}
+.btn.primary{background:var(--ps-grad);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(117,88,168,.25)}
+.btn.accent{background:linear-gradient(135deg,#b5507a,#c98a4b);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(181,80,122,.22)}
+.card,.stat,.rowcard,.menutile{border:1px solid var(--line)}
+.seg{border:1px solid var(--line)}
+.seg button.active{background:var(--ps-grad);color:#fff}
+.pagehead h1{color:var(--ink)}
+input,select,textarea{border-color:var(--line)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(128,102,179,.55);outline-offset:1px}
+.totalbox{background:linear-gradient(150deg,rgba(128,102,179,.10),rgba(181,80,122,.07));border:1px solid var(--line)}
+.progress i,.chart .bar.in{background:linear-gradient(90deg,#8066b3,#b5507a)}
+.chart .bar.out{background:linear-gradient(90deg,#c98a4b,#b5507a)}
+.sheet{border:1px solid var(--line)}
+.overlay{background:rgba(34,28,48,.5)}
+.pos-prod{border:1px solid var(--line)}
+.pos-prod:hover{border-color:#cfa9bf}
+.pos-prod .pp{color:#b5507a}
+html[data-theme="dark"] .pos-prod .pp{color:#e2a0bc}
+.pos-prod .incart{background:var(--ps-grad)}
+.qtyctl{border:1px solid var(--line)}
+.ps-logo{border:1px solid var(--line);box-shadow:0 2px 8px rgba(74,58,110,.12)}
+
+/* ===== Mode Terang/Gelap manual (tombol jelas, tersimpan) ===== */
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+.theme-switch{display:inline-flex;align-items:center;gap:4px;background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.theme-switch button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;
+  color:var(--muted);font-weight:800;font-size:13.5px;padding:8px 13px;border-radius:999px;min-height:38px}
+.theme-switch button svg{width:17px;height:17px;flex:0 0 17px}
+.theme-switch button.active{background:var(--ps-grad);color:#fff;box-shadow:0 3px 10px rgba(117,88,168,.25)}
+.theme-switch button:focus-visible{outline:2px solid rgba(128,102,179,.7);outline-offset:2px}
+.sidebar .theme-switch{display:flex;width:100%;margin:0 0 14px}
+.sidebar .theme-switch button{flex:1;justify-content:center}
+.mobile-brand .theme-switch{margin-left:auto;flex:0 0 auto}
+@media(max-width:430px){
+  .mobile-brand{gap:8px}
+  .mobile-brand .ps-logo{width:46px;height:46px;flex-basis:46px}
+  .mobile-brand .appname{font-size:20px}
+  .mobile-brand .theme-switch button{padding:8px 9px;font-size:12.5px;gap:5px}
+  .mobile-brand .appsub{max-width:118px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -430,6 +509,7 @@ strong.rc-line{font-weight:800}
         </div>
       </div>
     </div>
+    <div class="theme-switch" role="group" aria-label="Mode tampilan"><button type="button" data-theme-set="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>Terang</button><button type="button" data-theme-set="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6z"/></svg>Gelap</button></div>
     <nav id="sideNav"></nav>
     <div class="sidefoot" id="sideFoot"></div>
   </aside>
@@ -441,6 +521,7 @@ strong.rc-line{font-weight:800}
         <div class="appname"><span class="ps-part">PS</span><span class="kasir-part">kasir</span></div>
         <div class="appsub" id="mobileShopName">Kasir percetakan</div>
       </div>
+      <div class="theme-switch" role="group" aria-label="Mode tampilan"><button type="button" data-theme-set="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>Terang</button><button type="button" data-theme-set="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6z"/></svg>Gelap</button></div>
     </header>
     <!-- ============ DASHBOARD ============ -->
     <section class="view" id="view-dashboard">
@@ -2422,7 +2503,12 @@ function renderAll(){
 }
 
 /* ================= kejadian ================= */
+var lastActKey="",lastActAt=0; /* anti klik dobel, lihat patch-klik-sekali */
 document.addEventListener("click",function(ev){
+  /* satu klik fisik hanya diproses sekali, walau handler terdaftar dobel
+     karena script dievaluasi ulang di pratinjau */
+  if(ev.__pskasirHandled)return;
+  ev.__pskasirHandled=true;
   var goto=ev.target.closest("[data-goto]");
   if(goto){
     var view=goto.getAttribute("data-goto");
@@ -2439,6 +2525,12 @@ document.addEventListener("click",function(ev){
   var btn=ev.target.closest("[data-act]");
   if(!btn)return;
   var act=btn.getAttribute("data-act"),id=btn.getAttribute("data-id");
+  /* ledakan klik tombol sama <60ms = diteruskan dobel, abaikan;
+     ketukan berurutan manusia tetap masuk satu per satu */
+  var actKey=act+"|"+(id||"")+"|"+(btn.getAttribute("data-amount")||"");
+  var nowMs=Date.now();
+  if(actKey===lastActKey&&nowMs-lastActAt<60)return;
+  lastActKey=actKey;lastActAt=nowMs;
   if(act==="export")exportBackup();
   else if(act==="sample")loadSample();
   else if(act==="pos-add")addPosProduct(id);
@@ -2570,6 +2662,8 @@ function loadSample(){
 
 /* ================= pasang pendengar ================= */
 function init(){
+  if(window.__pskasirInit)return; /* script dievaluasi ulang: jangan dobel listener */
+  window.__pskasirInit=true;
   loadAutoSaved();
   $("repDate").value=todayISO();
   $("repMonthInput").value=todayISO().slice(0,7);
@@ -2716,6 +2810,29 @@ function init(){
     if(dirty&&!autoSaveOk&&!isEmptyData()){ev.preventDefault();ev.returnValue=""}});
 }
 document.addEventListener("DOMContentLoaded",init);
+
+/* ===== Mode Terang/Gelap: tombol + simpan pilihan di perangkat ===== */
+(function(){
+  function sync(){
+    var t=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+    document.querySelectorAll("[data-theme-set]").forEach(function(b){
+      var on=b.getAttribute("data-theme-set")===t;
+      b.classList.toggle("active",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+    var meta=document.querySelector('meta[name="color-scheme"]');
+    if(meta)meta.setAttribute("content",t);
+  }
+  function setTheme(t,save){
+    document.documentElement.setAttribute("data-theme",t);
+    if(save){try{localStorage.setItem("pskasir-theme",t)}catch(e){}}
+    sync();
+  }
+  document.querySelectorAll("[data-theme-set]").forEach(function(b){
+    b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-set"),true)});
+  });
+  sync();
+})();
 </script>
 </body>
 </html>
