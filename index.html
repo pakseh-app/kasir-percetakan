@@ -528,6 +528,28 @@ html[data-theme="dark"]{color-scheme:dark}
 @media(max-width:640px){.pakseh-foot{bottom:124px;right:8px;font-size:10px}}
 @media print{.pakseh-foot{display:none!important}}
 
+
+/* ===== Cek Update + status proses PSkasir ===== */
+.update-box{margin:10px 12px 4px;padding:10px 12px;border:1.5px solid var(--line);
+  border-radius:14px;background:var(--surface2)}
+.update-box .upd-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.update-box .upd-title{font-weight:800;font-size:13.5px;flex:1 1 100%;min-width:0}
+.update-box [data-update-check]{flex:1 1 100%}
+.update-box .upd-status{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.update-box .upd-bar{height:8px;border-radius:99px;background:var(--line);
+  overflow:hidden;margin-top:8px;display:none}
+.update-box .upd-bar.show{display:block}
+.update-box .upd-fill{height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--teal),var(--coral));transition:width .3s}
+.update-box .upd-fill.indet{width:40%!important;animation:updSlide 1.1s ease-in-out infinite alternate}
+@keyframes updSlide{from{margin-left:0}to{margin-left:60%}}
+.update-box .upd-apply{margin-top:8px;width:100%;display:none}
+.update-box .upd-apply.show{display:block}
+.mobile-update{margin:8px 12px 0}
+@media(min-width:901px){.mobile-update{display:none}}
+@media(max-width:900px){.side-update{display:none}}
+@media print{.update-box{display:none!important}}
+
 /* ===== layar masa trial habis (hanya muncul sesudah trial selesai) ===== */
 .trial-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;
   justify-content:center;background:rgba(24,16,40,.55);padding:18px}
@@ -872,7 +894,7 @@ html[data-theme="dark"] .shopbox,html[data-theme="dark"] .mobile-brand{
     <div class="theme-switch" role="group" aria-label="Mode tampilan"><button type="button" data-theme-set="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>Terang</button><button type="button" data-theme-set="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6z"/></svg>Gelap</button></div>
     
     
-    <!--accent-picker--><div class="accent-picker side-accent"><button type="button" class="accent-toggle" aria-expanded="false" aria-label="Buka tutup pilihan tema warna"><span class="accent-dot" aria-hidden="true"></span><span>Tema warna</span><span class="accent-name"></span><span class="accent-chevron" aria-hidden="true">▼</span></button><div class="accent-body"><div class="accent-grid" role="group" aria-label="Pilihan tema warna"><button type="button" class="accent-btn" data-accent-set="ungu-pink" aria-pressed="false" aria-label="Tema Ungu Pink"><span class="sw" style="background:conic-gradient(from 210deg,#6a4c9e,#a8436e 45%,#d4af37)"></span>Ungu Pink</button><button type="button" class="accent-btn" data-accent-set="biru" aria-pressed="false" aria-label="Tema Biru"><span class="sw" style="background:conic-gradient(from 210deg,#1d5fb8,#0284c7 45%,#f59e0b)"></span>Biru</button><button type="button" class="accent-btn" data-accent-set="hijau" aria-pressed="false" aria-label="Tema Hijau"><span class="sw" style="background:conic-gradient(from 210deg,#15803d,#0f766e 45%,#d4af37)"></span>Hijau</button><button type="button" class="accent-btn" data-accent-set="emas" aria-pressed="false" aria-label="Tema Emas Mewah"><span class="sw" style="background:conic-gradient(from 210deg,#8a5a12,#b8860b 45%,#d4af37)"></span>Emas Mewah</button><button type="button" class="accent-btn" data-accent-set="merah" aria-pressed="false" aria-label="Tema Merah"><span class="sw" style="background:conic-gradient(from 210deg,#b91c1c,#e11d48 45%,#f59e0b)"></span>Merah</button><button type="button" class="accent-btn" data-accent-set="toska" aria-pressed="false" aria-label="Tema Toska"><span class="sw" style="background:conic-gradient(from 210deg,#0f766e,#0891b2 45%,#2dd4bf)"></span>Toska</button><button type="button" class="accent-btn" data-accent-set="oranye" aria-pressed="false" aria-label="Tema Oranye"><span class="sw" style="background:conic-gradient(from 210deg,#c2410c,#d97706 45%,#fbbf24)"></span>Oranye</button><button type="button" class="accent-btn" data-accent-set="hitam-emas" aria-pressed="false" aria-label="Tema Hitam Emas"><span class="sw" style="background:conic-gradient(from 210deg,#1f2937,#a87b14 45%,#d4af37)"></span>Hitam Emas</button></div></div></div><!--/accent-picker--><nav id="sideNav"></nav>
+    <!--accent-picker--><div class="accent-picker side-accent"><button type="button" class="accent-toggle" aria-expanded="false" aria-label="Buka tutup pilihan tema warna"><span class="accent-dot" aria-hidden="true"></span><span>Tema warna</span><span class="accent-name"></span><span class="accent-chevron" aria-hidden="true">▼</span></button><div class="accent-body"><div class="accent-grid" role="group" aria-label="Pilihan tema warna"><button type="button" class="accent-btn" data-accent-set="ungu-pink" aria-pressed="false" aria-label="Tema Ungu Pink"><span class="sw" style="background:conic-gradient(from 210deg,#6a4c9e,#a8436e 45%,#d4af37)"></span>Ungu Pink</button><button type="button" class="accent-btn" data-accent-set="biru" aria-pressed="false" aria-label="Tema Biru"><span class="sw" style="background:conic-gradient(from 210deg,#1d5fb8,#0284c7 45%,#f59e0b)"></span>Biru</button><button type="button" class="accent-btn" data-accent-set="hijau" aria-pressed="false" aria-label="Tema Hijau"><span class="sw" style="background:conic-gradient(from 210deg,#15803d,#0f766e 45%,#d4af37)"></span>Hijau</button><button type="button" class="accent-btn" data-accent-set="emas" aria-pressed="false" aria-label="Tema Emas Mewah"><span class="sw" style="background:conic-gradient(from 210deg,#8a5a12,#b8860b 45%,#d4af37)"></span>Emas Mewah</button><button type="button" class="accent-btn" data-accent-set="merah" aria-pressed="false" aria-label="Tema Merah"><span class="sw" style="background:conic-gradient(from 210deg,#b91c1c,#e11d48 45%,#f59e0b)"></span>Merah</button><button type="button" class="accent-btn" data-accent-set="toska" aria-pressed="false" aria-label="Tema Toska"><span class="sw" style="background:conic-gradient(from 210deg,#0f766e,#0891b2 45%,#2dd4bf)"></span>Toska</button><button type="button" class="accent-btn" data-accent-set="oranye" aria-pressed="false" aria-label="Tema Oranye"><span class="sw" style="background:conic-gradient(from 210deg,#c2410c,#d97706 45%,#fbbf24)"></span>Oranye</button><button type="button" class="accent-btn" data-accent-set="hitam-emas" aria-pressed="false" aria-label="Tema Hitam Emas"><span class="sw" style="background:conic-gradient(from 210deg,#1f2937,#a87b14 45%,#d4af37)"></span>Hitam Emas</button></div></div></div><!--/accent-picker--><!--cek-update--><div class="update-box side-update" data-update-box><div class="upd-row"><span class="upd-title">Pembaruan aplikasi</span><button type="button" class="btn small primary" data-update-check>⟳ Cek Update</button></div><div class="upd-status" data-update-status>Tekan Cek Update untuk memeriksa versi baru.</div><div class="upd-bar" data-update-bar><div class="upd-fill" data-update-fill></div></div><button type="button" class="btn small primary upd-apply" data-update-apply>Terapkan update</button></div><!--/cek-update--><nav id="sideNav"></nav>
     <div class="sidefoot" id="sideFoot"></div>
   </aside>
 
@@ -884,7 +906,7 @@ html[data-theme="dark"] .shopbox,html[data-theme="dark"] .mobile-brand{
         <div class="appsub" id="mobileShopName">Kasir percetakan</div>
       </div>
       <div class="theme-switch" role="group" aria-label="Mode tampilan"><button type="button" data-theme-set="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>Terang</button><button type="button" data-theme-set="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 1 1 9.8 3.6a7 7 0 0 0 10.6 10.6z"/></svg>Gelap</button></div>
-    </header><!--accent-picker--><div class="accent-picker mobile-accent"><button type="button" class="accent-toggle" aria-expanded="false" aria-label="Buka tutup pilihan tema warna"><span class="accent-dot" aria-hidden="true"></span><span>Tema warna</span><span class="accent-name"></span><span class="accent-chevron" aria-hidden="true">▼</span></button><div class="accent-body"><div class="accent-grid" role="group" aria-label="Pilihan tema warna"><button type="button" class="accent-btn" data-accent-set="ungu-pink" aria-pressed="false" aria-label="Tema Ungu Pink"><span class="sw" style="background:conic-gradient(from 210deg,#6a4c9e,#a8436e 45%,#d4af37)"></span>Ungu Pink</button><button type="button" class="accent-btn" data-accent-set="biru" aria-pressed="false" aria-label="Tema Biru"><span class="sw" style="background:conic-gradient(from 210deg,#1d5fb8,#0284c7 45%,#f59e0b)"></span>Biru</button><button type="button" class="accent-btn" data-accent-set="hijau" aria-pressed="false" aria-label="Tema Hijau"><span class="sw" style="background:conic-gradient(from 210deg,#15803d,#0f766e 45%,#d4af37)"></span>Hijau</button><button type="button" class="accent-btn" data-accent-set="emas" aria-pressed="false" aria-label="Tema Emas Mewah"><span class="sw" style="background:conic-gradient(from 210deg,#8a5a12,#b8860b 45%,#d4af37)"></span>Emas Mewah</button><button type="button" class="accent-btn" data-accent-set="merah" aria-pressed="false" aria-label="Tema Merah"><span class="sw" style="background:conic-gradient(from 210deg,#b91c1c,#e11d48 45%,#f59e0b)"></span>Merah</button><button type="button" class="accent-btn" data-accent-set="toska" aria-pressed="false" aria-label="Tema Toska"><span class="sw" style="background:conic-gradient(from 210deg,#0f766e,#0891b2 45%,#2dd4bf)"></span>Toska</button><button type="button" class="accent-btn" data-accent-set="oranye" aria-pressed="false" aria-label="Tema Oranye"><span class="sw" style="background:conic-gradient(from 210deg,#c2410c,#d97706 45%,#fbbf24)"></span>Oranye</button><button type="button" class="accent-btn" data-accent-set="hitam-emas" aria-pressed="false" aria-label="Tema Hitam Emas"><span class="sw" style="background:conic-gradient(from 210deg,#1f2937,#a87b14 45%,#d4af37)"></span>Hitam Emas</button></div></div></div><!--/accent-picker-->
+    </header><!--accent-picker--><div class="accent-picker mobile-accent"><button type="button" class="accent-toggle" aria-expanded="false" aria-label="Buka tutup pilihan tema warna"><span class="accent-dot" aria-hidden="true"></span><span>Tema warna</span><span class="accent-name"></span><span class="accent-chevron" aria-hidden="true">▼</span></button><div class="accent-body"><div class="accent-grid" role="group" aria-label="Pilihan tema warna"><button type="button" class="accent-btn" data-accent-set="ungu-pink" aria-pressed="false" aria-label="Tema Ungu Pink"><span class="sw" style="background:conic-gradient(from 210deg,#6a4c9e,#a8436e 45%,#d4af37)"></span>Ungu Pink</button><button type="button" class="accent-btn" data-accent-set="biru" aria-pressed="false" aria-label="Tema Biru"><span class="sw" style="background:conic-gradient(from 210deg,#1d5fb8,#0284c7 45%,#f59e0b)"></span>Biru</button><button type="button" class="accent-btn" data-accent-set="hijau" aria-pressed="false" aria-label="Tema Hijau"><span class="sw" style="background:conic-gradient(from 210deg,#15803d,#0f766e 45%,#d4af37)"></span>Hijau</button><button type="button" class="accent-btn" data-accent-set="emas" aria-pressed="false" aria-label="Tema Emas Mewah"><span class="sw" style="background:conic-gradient(from 210deg,#8a5a12,#b8860b 45%,#d4af37)"></span>Emas Mewah</button><button type="button" class="accent-btn" data-accent-set="merah" aria-pressed="false" aria-label="Tema Merah"><span class="sw" style="background:conic-gradient(from 210deg,#b91c1c,#e11d48 45%,#f59e0b)"></span>Merah</button><button type="button" class="accent-btn" data-accent-set="toska" aria-pressed="false" aria-label="Tema Toska"><span class="sw" style="background:conic-gradient(from 210deg,#0f766e,#0891b2 45%,#2dd4bf)"></span>Toska</button><button type="button" class="accent-btn" data-accent-set="oranye" aria-pressed="false" aria-label="Tema Oranye"><span class="sw" style="background:conic-gradient(from 210deg,#c2410c,#d97706 45%,#fbbf24)"></span>Oranye</button><button type="button" class="accent-btn" data-accent-set="hitam-emas" aria-pressed="false" aria-label="Tema Hitam Emas"><span class="sw" style="background:conic-gradient(from 210deg,#1f2937,#a87b14 45%,#d4af37)"></span>Hitam Emas</button></div></div></div><!--/accent-picker--><!--cek-update--><div class="update-box mobile-update" data-update-box><div class="upd-row"><span class="upd-title">Pembaruan aplikasi</span><button type="button" class="btn small primary" data-update-check>⟳ Cek Update</button></div><div class="upd-status" data-update-status>Tekan Cek Update untuk memeriksa versi baru.</div><div class="upd-bar" data-update-bar><div class="upd-fill" data-update-fill></div></div><button type="button" class="btn small primary upd-apply" data-update-apply>Terapkan update</button></div><!--/cek-update-->
     
     
     <!-- ============ DASHBOARD ============ -->
@@ -3487,7 +3509,7 @@ document.addEventListener("DOMContentLoaded",init);
    kapan menerapkan. Tidak pernah reload paksa di tengah transaksi:
    tombol Terapkan menolak selama keranjang masih berisi. */
 (function(){
-  window.PSKASIR_VERSION="2027.01.02-5";
+  window.PSKASIR_VERSION="2027.01.02-6";
   var banner=document.createElement("div");
   banner.className="pwa-banner";banner.id="pwaUpdateBanner";banner.setAttribute("role","alert");
   banner.innerHTML='<div class="grow"><b>Update PSkasir siap</b>'+
@@ -3576,6 +3598,157 @@ document.addEventListener("DOMContentLoaded",init);
   document.addEventListener("click",function(ev){
     if(ev.target&&ev.target.id==="pwaInstallBtn")window.__pskasirInstall();
   });
+})();
+
+
+/* ===== Cek Update manual + status proses (web PWA & exe) =====
+   Status: memeriksa / mengunduh (persen di exe) / siap / terbaru / gagal.
+   Exe: lewat jembatan window.pskasirUpdate (electron-updater).
+   Web: lewat service worker registration.update().
+   Terapkan/Mulai Ulang tidak pernah memaksa saat keranjang berisi. */
+(function(){
+  var state={kind:"idle",percent:null,version:null};
+  function boxes(){return document.querySelectorAll("[data-update-box]")}
+  function cartBusy(){return typeof posCart!=="undefined"&&posCart.length>0}
+  function render(){
+    boxes().forEach(function(box){
+      var st=box.querySelector("[data-update-status]"),
+          bar=box.querySelector("[data-update-bar]"),
+          fill=box.querySelector("[data-update-fill]"),
+          chk=box.querySelector("[data-update-check]"),
+          app=box.querySelector("[data-update-apply]");
+      bar.classList.remove("show");fill.classList.remove("indet");
+      app.classList.remove("show");chk.disabled=false;chk.textContent="⟳ Cek Update";
+      if(state.kind==="checking"){
+        st.textContent="Memeriksa pembaruan…";chk.disabled=true;chk.textContent="Memeriksa…";
+        bar.classList.add("show");fill.classList.add("indet");
+      }else if(state.kind==="downloading"){
+        var p=state.percent;
+        st.textContent="Mengunduh pembaruan"+(state.version?" "+state.version:"")+
+          (p==null?"…":"… "+Math.round(p)+"%")+" Jangan tutup aplikasi dulu.";
+        chk.disabled=true;chk.textContent="Mengunduh…";
+        bar.classList.add("show");
+        if(p==null)fill.classList.add("indet");else fill.style.width=Math.max(0,Math.min(100,p))+"%";
+      }else if(state.kind==="ready"){
+        st.textContent="Update"+(state.version?" "+state.version:"")+
+          " siap dipasang. Data dan keranjangmu aman.";
+        app.textContent=window.pskasirUpdate?"Mulai Ulang & Pasang Update":"Terapkan update";
+        app.classList.add("show");
+        bar.classList.add("show");fill.style.width="100%";
+      }else if(state.kind==="latest"){
+        st.textContent="Sudah versi terbaru. Tidak ada pembaruan.";
+      }else if(state.kind==="error"){
+        st.textContent="Gagal memeriksa pembaruan. Periksa internetmu, lalu coba lagi.";
+        chk.textContent="⟳ Coba Lagi";
+      }else if(state.kind==="busy"){
+        st.textContent="Keranjang masih berisi. Selesaikan atau kosongkan transaksi dulu, lalu pasang update.";
+        app.textContent=window.pskasirUpdate?"Mulai Ulang & Pasang Update":"Terapkan update";
+        app.classList.add("show");
+      }
+    });
+    /* banner lama ikut tampil saat siap (web) */
+    if(state.kind==="ready"){
+      var b=document.getElementById("pwaUpdateBanner");
+      if(b)b.classList.add("show");
+    }
+  }
+  function set(kind,extra){
+    state.kind=kind;
+    if(extra){if(extra.percent!==undefined)state.percent=extra.percent;
+      if(extra.version!==undefined)state.version=extra.version;}
+    render();
+  }
+  window.__pskasirSetUpdateState=function(kind,extra){set(kind,extra||{})};
+  window.__pskasirUpdateState=function(){return state};
+
+  function applyUpdate(){
+    if(cartBusy()){set("busy");return}
+    if(window.pskasirUpdate&&window.pskasirUpdate.apply){
+      set("checking"); /* status berikutnya datang dari proses utama */
+      window.pskasirUpdate.apply().then(function(r){
+        if(r&&r.busy)set("busy");
+        else if(r&&!r.ok)set("error");
+      }).catch(function(){set("error")});
+      return;
+    }
+    var reg=window.__pskasirSW;
+    var w=reg&&(reg.waiting||window.__pskasirWaitingWorker);
+    if(w){
+      set("downloading",{percent:null});
+      var t=document.getElementById("pwaUpdateText");
+      if(t)t.textContent="Menerapkan update…";
+      window.__pskasirApplying=true;
+      w.postMessage({type:"SKIP_WAITING"});
+    }else set("latest");
+  }
+
+  function checkWeb(){
+    if(!navigator.onLine){set("error");return}
+    if(!("serviceWorker" in navigator)||
+       (location.protocol!=="https:"&&location.hostname!=="localhost"&&
+        location.hostname!=="127.0.0.1")){set("error");return}
+    set("checking");
+    var regP=window.__pskasirSW?Promise.resolve(window.__pskasirSW)
+      :navigator.serviceWorker.getRegistration();
+    regP.then(function(reg){
+      if(!reg){set("error");return}
+      window.__pskasirSW=reg;
+      if(reg.waiting&&navigator.serviceWorker.controller){
+        window.__pskasirWaitingWorker=reg.waiting;set("ready");return;
+      }
+      var settled=false;
+      function onFound(){
+        var nw=reg.installing;if(!nw)return;
+        settled=true;set("downloading",{percent:null});
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed"&&navigator.serviceWorker.controller){
+            window.__pskasirWaitingWorker=nw;set("ready");
+          }else if(nw.state==="redundant")set("error");
+        });
+      }
+      reg.addEventListener("updatefound",onFound);
+      reg.update().then(function(){
+        setTimeout(function(){
+          reg.removeEventListener("updatefound",onFound);
+          if(!settled&&state.kind==="checking"){
+            if(reg.waiting){window.__pskasirWaitingWorker=reg.waiting;set("ready")}
+            else set("latest");
+          }
+        },1200);
+      }).catch(function(){set("error")});
+    }).catch(function(){set("error")});
+  }
+
+  function check(){
+    if(window.pskasirUpdate&&window.pskasirUpdate.check){
+      set("checking");
+      window.pskasirUpdate.check().then(function(r){
+        if(r&&r.state)set(r.state,r);
+        else if(r&&r.ok===false)set("error");
+      }).catch(function(){set("error")});
+      return;
+    }
+    checkWeb();
+  }
+
+  document.addEventListener("click",function(ev){
+    if(ev.target.closest("[data-update-check]"))check();
+    else if(ev.target.closest("[data-update-apply]"))applyUpdate();
+  });
+
+  /* status dorongan dari proses utama exe (cek otomatis & unduhan) */
+  if(window.pskasirUpdate&&window.pskasirUpdate.onStatus){
+    window.pskasirUpdate.onStatus(function(s){if(s&&s.state)set(s.state,s)});
+  }
+  /* worker menunggu dari alur PWA lama -> status siap */
+  setInterval(function(){
+    var reg=window.__pskasirSW;
+    if(reg&&reg.waiting&&navigator.serviceWorker.controller&&
+       state.kind!=="ready"&&state.kind!=="busy"){
+      window.__pskasirWaitingWorker=reg.waiting;set("ready");
+    }
+  },3000);
+  render();
 })();
 
 /* ===== trial PSkasir 14 hari sejak pertama dibuka =====
