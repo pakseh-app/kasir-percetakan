@@ -1,6 +1,6 @@
 /* PSkasir service worker — offline + auto update.
    Naikkan VERSION setiap rilis supaya browser mendeteksi update. */
-var VERSION = "2027.01.02-1";
+var VERSION = "2027.01.02-5";
 var CACHE = "pskasir-" + VERSION;
 var RUNTIME = "pskasir-runtime-" + VERSION;
 var SHELL = ["./", "./index.html", "./manifest.webmanifest",
