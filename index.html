@@ -11,7 +11,14 @@
 if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
 document.documentElement.setAttribute("data-theme",t);})();
 </script>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7558a8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PSkasir">
+<meta name="pskasir-version" content="2027.01.02-1">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>PSkasir</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -495,6 +502,43 @@ html[data-theme="dark"]{color-scheme:dark}
   .mobile-brand .theme-switch button{padding:8px 9px;font-size:12.5px;gap:5px}
   .mobile-brand .appsub{max-width:118px;font-size:12px}
 }
+
+/* ===== PWA: banner update + indikator offline ===== */
+.pwa-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:120;
+  width:min(560px,calc(100vw - 24px));background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(20,10,40,.28);
+  padding:14px 16px;display:none;gap:12px;align-items:center}
+.pwa-banner.show{display:flex}
+.pwa-banner .grow{flex:1;min-width:0}
+.pwa-banner b{display:block;font-size:15px}
+.pwa-banner span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pwa-banner .btn{flex:0 0 auto}
+.offline-pill{position:fixed;left:14px;bottom:14px;z-index:119;display:none;
+  background:#37304a;color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;
+  font-weight:700;box-shadow:0 8px 24px rgba(20,10,40,.3)}
+.offline-pill.show{display:block}
+@media(max-width:640px){.pwa-banner{bottom:84px;flex-wrap:wrap}.pwa-banner .grow{flex:1 1 100%}.offline-pill{bottom:84px}}
+@media print{.pwa-banner,.offline-pill{display:none!important}}
+
+.pakseh-foot{position:fixed;right:12px;bottom:10px;z-index:60;font-size:11px;
+  color:var(--muted);background:var(--surface);
+  padding:4px 9px;border-radius:999px;border:1px solid var(--line);opacity:.88}
+.pakseh-foot a{color:inherit;font-weight:700;text-decoration:none}
+.pakseh-foot a:hover{text-decoration:underline}
+@media(max-width:640px){.pakseh-foot{bottom:124px;right:8px;font-size:10px}}
+@media print{.pakseh-foot{display:none!important}}
+
+/* ===== layar masa trial habis (hanya muncul sesudah trial selesai) ===== */
+.trial-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;
+  justify-content:center;background:rgba(24,16,40,.55);padding:18px}
+.trial-overlay.show{display:flex}
+.trial-card{background:var(--surface);color:var(--ink);border-radius:20px;
+  max-width:440px;width:100%;padding:26px 24px;text-align:center;
+  box-shadow:0 24px 60px rgba(20,10,40,.35)}
+.trial-card h2{margin:0 0 8px;font-size:22px}
+.trial-card p{color:var(--muted);margin:0 0 18px;line-height:1.55}
+.trial-card .btnrow{justify-content:center}
+@media print{.trial-overlay{display:none!important}}
 </style>
 </head>
 <body>
@@ -900,6 +944,14 @@ html[data-theme="dark"]{color-scheme:dark}
           <p class="cardsub" style="margin:14px 0 0">Cara aman: unduh backup berkala dan simpan filenya (folder Download / WhatsApp sendiri / Google Drive). Restore akan meminta konfirmasi dulu dan data sebelum restore disimpan otomatis, jadi bisa dikembalikan bila salah file.</p>
           <p class="cardsub" style="margin:10px 0 0">Data contoh berisi 4 pesanan untuk menguji hitungan:
             omzet Rp1.290.000, uang diterima Rp850.000, piutang Rp440.000. Memuat data contoh mengganti data yang sedang terbuka.</p>
+        </div>
+        <div class="card">
+          <h2>Aplikasi offline &amp; update otomatis</h2>
+          <p class="cardsub">Sekali dibuka saat online, PSkasir tersimpan di perangkat ini dan sesudah itu bisa dibuka tanpa internet — transaksi dan cetak struk tetap jalan. Kalau ada versi baru, PSkasir mengunduhnya sendiri saat online dan menampilkan pemberitahuan; update hanya diterapkan saat kamu menekan tombolnya, tidak pernah di tengah transaksi, dan data tidak hilang.</p>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="pwaInstallBtn" style="display:none">⬇ Pasang PSkasir di perangkat ini</button>
+          </div>
+          <p class="cardsub" style="margin:10px 0 0">Tombol pasang muncul bila browser mendukung. Tanpa dipasang pun, link yang sama tetap bisa dibuka offline sesudah kunjungan online pertama.</p>
         </div>
         <div class="card">
           <h2>Teks struk &amp; nota</h2>
@@ -1472,6 +1524,7 @@ function showErr(id,msg){var e=$(id);e.textContent=msg;e.classList.add("show");
   e.scrollIntoView({behavior:"smooth",block:"center"})}
 function submitOrder(ev){
   ev.preventDefault();
+  if(!editingOrderId&&window.__trialLock&&window.__trialLock())return;
   var items=readItems().filter(function(it){return it.name&&it.qty>0});
   if(!items.length)return showErr("orderErr","Isi minimal satu barang: nama barang dan jumlahnya.");
   var badPrice=items.some(function(it){return it.price<0});
@@ -1593,6 +1646,7 @@ function renderPayHistory(){
 }
 function submitPay(ev){
   ev.preventDefault();
+  if(window.__trialLock&&window.__trialLock())return;
   var o=orderById(payingOrderId);if(!o)return;
   var amount=parseMoney($("payAmount").value);
   var sisa=orderSisa(state,o);
@@ -1669,6 +1723,12 @@ function openNota(id){
 
 /* ================= kasir pembayaran (POS) ================= */
 var posCart=[]; /* {key,productId,name,unit,price,qty} */
+var CART_KEY="pskasir-cart-v1";
+try{var savedCart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+  if(Array.isArray(savedCart))posCart=savedCart.filter(function(it){
+    return it&&it.key&&it.name&&isFinite(it.price)&&isFinite(it.qty)&&it.qty>0});
+}catch(e){posCart=[]}
+function persistCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(posCart))}catch(e){}}
 var lastReceiptOrderId=null;
 function posTotalAmount(){return posCart.reduce(function(sum,it){return sum+it.qty*it.price},0)}
 function posChangeFor(total,cash){return cash-total}
@@ -1695,6 +1755,7 @@ function renderPosProducts(){
      'atau pakai kotak Barang lain di bawah.</p>';
 }
 function renderPosCart(){
+  persistCart();
   $("posCart").innerHTML=posCart.length?posCart.map(function(it){
     return '<div class="cartline"><div><div class="cn">'+esc(it.name)+"</div>"+
       '<div class="cd num">'+rp(it.price)+(it.unit?" / "+esc(it.unit):"")+"</div>"+
@@ -1773,6 +1834,7 @@ function addPosCustom(){
   toast(name+" masuk keranjang");
 }
 function checkoutPos(){
+  if(window.__trialLock&&window.__trialLock())return;
   var total=posTotalAmount();
   if(!posCart.length||total<=0)return showErr("posErr","Keranjang masih kosong. Ketuk produk dulu.");
   var method=$("posMethod").value;
@@ -2201,6 +2263,7 @@ function resetExpenseForm(){
 }
 function submitExpense(ev){
   ev.preventDefault();
+  if(!editingExpenseId&&window.__trialLock&&window.__trialLock())return;
   var cat=$("efCategory").value.trim(),amount=parseMoney($("efAmount").value);
   if(!cat)return showErr("expErr","Kategori pengeluaran belum diisi, cth. Kertas atau Tinta.");
   if(amount<=0)return showErr("expErr","Jumlah pengeluaran harus lebih dari Rp0.");
@@ -2832,6 +2895,156 @@ document.addEventListener("DOMContentLoaded",init);
     b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-set"),true)});
   });
   sync();
+})();
+
+/* ===== PWA PSkasir: offline + auto update aman =====
+   Sekali dibuka online, aplikasi tersimpan di perangkat (service worker).
+   Versi baru diunduh di latar; banner muncul, pengguna yang memutuskan
+   kapan menerapkan. Tidak pernah reload paksa di tengah transaksi:
+   tombol Terapkan menolak selama keranjang masih berisi. */
+(function(){
+  window.PSKASIR_VERSION="2027.01.02-1";
+  var banner=document.createElement("div");
+  banner.className="pwa-banner";banner.id="pwaUpdateBanner";banner.setAttribute("role","alert");
+  banner.innerHTML='<div class="grow"><b>Update PSkasir siap</b>'+
+    '<span id="pwaUpdateText">Versi baru sudah terunduh. Data dan keranjangmu aman.</span></div>'+
+    '<button type="button" class="btn small" id="pwaUpdateLater">Nanti</button>'+
+    '<button type="button" class="btn small primary" id="pwaUpdateApply">Terapkan update</button>';
+  document.body.appendChild(banner);
+  var pill=document.createElement("div");
+  pill.className="offline-pill";pill.id="offlinePill";
+  pill.textContent="Offline · tetap bisa transaksi";
+  document.body.appendChild(pill);
+
+  var foot=document.createElement("div");
+  foot.className="pakseh-foot";foot.id="paksehFoot";
+  foot.innerHTML='PSkasir by Pakseh \u00b7 <a href="https://wa.me/6285156028912" '+
+    'target="_blank" rel="noopener">WA 085156028912</a>';
+  document.body.appendChild(foot);
+  function syncOnline(){
+    if(!navigator.onLine){pill.classList.add("show");return}
+    fetch("__pskasir_ping?"+Date.now(),{cache:"no-store"})
+      .then(function(){pill.classList.remove("show")})
+      .catch(function(){pill.classList.add("show")});
+  }
+  window.addEventListener("online",syncOnline);
+  window.addEventListener("offline",syncOnline);
+  setInterval(syncOnline,15000);
+  syncOnline();
+
+  if(!("serviceWorker" in navigator))return;
+  if(location.protocol!=="https:"&&location.hostname!=="localhost"&&
+     location.hostname!=="127.0.0.1")return;
+  var waitingWorker=null,applying=false,reloaded=false;
+  function showBanner(worker){
+    waitingWorker=worker;
+    try{if(sessionStorage.getItem("pskasir-update-later")==="1")return}catch(e){}
+    banner.classList.add("show");
+  }
+  document.getElementById("pwaUpdateLater").addEventListener("click",function(){
+    banner.classList.remove("show");
+    try{sessionStorage.setItem("pskasir-update-later","1")}catch(e){}
+  });
+  document.getElementById("pwaUpdateApply").addEventListener("click",function(){
+    if(typeof posCart!=="undefined"&&posCart.length){
+      document.getElementById("pwaUpdateText").textContent=
+        "Keranjang masih berisi. Selesaikan atau kosongkan transaksi dulu, lalu terapkan update.";
+      return;
+    }
+    if(!waitingWorker)return;
+    applying=true;
+    document.getElementById("pwaUpdateText").textContent="Menerapkan update…";
+    waitingWorker.postMessage({type:"SKIP_WAITING"});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(applying&&!reloaded){reloaded=true;location.reload()}
+  });
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      window.__pskasirSW=reg;
+      if(reg.waiting&&navigator.serviceWorker.controller)showBanner(reg.waiting);
+      reg.addEventListener("updatefound",function(){
+        var nw=reg.installing;if(!nw)return;
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed"&&navigator.serviceWorker.controller)showBanner(nw);
+        });
+      });
+      function check(){if(navigator.onLine)reg.update().catch(function(){})}
+      check();
+      setInterval(check,30*60*1000);
+      document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState==="visible")check()});
+      window.addEventListener("online",check);
+    }).catch(function(){/* offline tetap jalan tanpa SW bila registrasi gagal */});
+  });
+  /* tombol pasang aplikasi bila browser menawarkan */
+  var installPrompt=null;
+  window.addEventListener("beforeinstallprompt",function(ev){
+    ev.preventDefault();installPrompt=ev;
+    var b=document.getElementById("pwaInstallBtn");
+    if(b)b.style.display="";
+  });
+  window.__pskasirInstall=function(){
+    if(!installPrompt)return;
+    installPrompt.prompt();
+    installPrompt.userChoice.then(function(){installPrompt=null});
+  };
+  document.addEventListener("click",function(ev){
+    if(ev.target&&ev.target.id==="pwaInstallBtn")window.__pskasirInstall();
+  });
+})();
+
+/* ===== trial PSkasir 14 hari sejak pertama dibuka =====
+   Selama trial berjalan tidak ada teks/banner apa pun soal trial.
+   Sesudah habis: pesan muncul, transaksi baru terkunci, data tetap
+   bisa dilihat, diekspor, dan di-backup. */
+(function(){
+  var KEY="pskasir-trial-start-v1", DAYS=14;
+  var start=0;
+  try{start=parseInt(localStorage.getItem(KEY)||"0",10)||0}catch(e){}
+  if(!start){
+    start=Date.now();
+    try{localStorage.setItem(KEY,String(start))}catch(e){}
+  }
+  function expired(){return Date.now()>start+DAYS*24*60*60*1000}
+  window.__pskasirTrialExpired=expired;
+  var overlay=null;
+  function showExpired(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.className="trial-overlay";overlay.id="trialOverlay";
+      overlay.setAttribute("role","alertdialog");
+      overlay.innerHTML='<div class="trial-card"><h2>Masa trial habis</h2>'+
+        '<p>Masa percobaan PSkasir sudah selesai. Transaksi baru terkunci, '+
+        'tetapi semua datamu tetap aman: masih bisa dilihat, diekspor, dan di-backup. '+
+        'Hubungi Pakseh untuk aktivasi supaya bisa transaksi lagi.</p>'+
+        '<div class="btnrow">'+
+        '<a class="btn primary" id="trialWa" target="_blank" rel="noopener" '+
+        'href="https://wa.me/6285156028912?text='+encodeURIComponent(
+          "Halo Pakseh, masa trial PSkasir saya sudah habis. Saya mau aktivasi.")+
+        '">Hubungi WA Pakseh</a>'+
+        '<button type="button" class="btn" id="trialView">Lihat data dulu</button>'+
+        '</div></div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector("#trialView").addEventListener("click",function(){
+        overlay.classList.remove("show");
+      });
+    }
+    overlay.classList.add("show");
+  }
+  /* dipanggil penjaga transaksi: true = terkunci */
+  window.__trialLock=function(){
+    if(!expired())return false;
+    showExpired();
+    if(typeof toast==="function")
+      toast("Masa trial habis · transaksi baru terkunci, data tetap bisa dilihat dan di-backup");
+    return true;
+  };
+  if(expired()){
+    if(document.readyState==="loading")
+      document.addEventListener("DOMContentLoaded",showExpired);
+    else showExpired();
+  }
 })();
 </script>
 </body>
